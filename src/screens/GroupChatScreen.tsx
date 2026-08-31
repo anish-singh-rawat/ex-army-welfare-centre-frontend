@@ -19,7 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { colors } from '../constants/theme';
 import { connectSocket } from '../services/socket';
-import { friendlyError, idOf } from '../utils/helpers';
+import { friendlyError, idOf, confirmAction } from '../utils/helpers';
 import { GroupMessage } from '../types';
 
 export function GroupChatScreen({ route, navigation }: any) {
@@ -42,20 +42,29 @@ export function GroupChatScreen({ route, navigation }: any) {
 
   useEffect(() => {
     let active = true;
+    let registeredSocket: any = null;
+
+    const onMsg = (message: GroupMessage) => {
+      qc.setQueryData<GroupMessage[]>(['groupMessages', groupId], (old = []) => {
+        const msgId = idOf(message);
+        if (!msgId || old.some((m) => idOf(m) === msgId)) return old;
+        return [...old, message];
+      });
+    };
+
     connectSocket().then((socket) => {
       if (!socket || !active) return;
+      registeredSocket = socket;
       socket.emit('group:join', groupId);
-      const onMsg = (message: GroupMessage) => {
-        qc.setQueryData<GroupMessage[]>(['groupMessages', groupId], (old = []) => {
-          if (old.some((m) => idOf(m) === idOf(message))) return old;
-          return [...old, message];
-        });
-      };
       socket.on('group:message', onMsg);
     });
+
     return () => {
       active = false;
-      connectSocket().then((socket) => socket?.emit('group:leave', groupId));
+      if (registeredSocket) {
+        registeredSocket.off('group:message', onMsg);
+        registeredSocket.emit('group:leave', groupId);
+      }
     };
   }, [groupId, qc]);
 
@@ -92,17 +101,16 @@ export function GroupChatScreen({ route, navigation }: any) {
           <Pressable
             onLongPress={() => {
               if (!isAdmin) return;
-              Alert.alert(t('confirmDelete'), '', [
-                { text: t('cancel'), style: 'cancel' },
-                {
-                  text: t('delete'),
-                  style: 'destructive',
-                  onPress: async () => {
-                    await MessagesApi.remove(idOf(item));
-                    qc.invalidateQueries({ queryKey: ['groupMessages', groupId] });
-                  },
+              confirmAction(
+                t('confirmDelete'),
+                '',
+                async () => {
+                  await MessagesApi.remove(idOf(item));
+                  qc.invalidateQueries({ queryKey: ['groupMessages', groupId] });
                 },
-              ]);
+                t('delete'),
+                t('cancel')
+              );
             }}
           >
             <MessageBubble message={item} />

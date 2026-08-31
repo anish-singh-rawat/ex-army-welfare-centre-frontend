@@ -31,20 +31,24 @@ export function ConversationsScreen({ navigation }: any) {
         keyExtractor={(item) => idOf(item)}
         renderItem={({ item }) => {
           const other = user?.role === 'ADMIN' ? item.userId : item.adminId;
+          const otherName =
+            (typeof other === 'object' && other?.fullName) ||
+            (user?.role === 'ADMIN' ? 'User' : 'Ex Army Welfare Centre');
+
           return (
             <Pressable
               style={styles.row}
               onPress={() =>
                 navigation.navigate('Chat', {
                   conversationId: idOf(item),
-                  title: other.fullName,
+                  title: otherName,
                 })
               }
             >
-              <Avatar name={other.fullName} />
+              <Avatar name={otherName} />
               <View style={styles.body}>
                 <View style={styles.topRow}>
-                  <Text style={styles.name}>{other.fullName}</Text>
+                  <Text style={styles.name}>{otherName}</Text>
                   <Text style={styles.time}>{formatTime(item.lastMessageAt)}</Text>
                 </View>
                 <Text numberOfLines={1} style={styles.preview}>

@@ -37,24 +37,41 @@ export function ChatScreen({ route, navigation }: any) {
   });
 
   useEffect(() => {
+    let active = true;
+    let registeredSocket: any = null;
+
+    const handler = (payload: { conversationId: string; message: DirectMessage }) => {
+      if (payload.conversationId !== conversationId) return;
+      qc.setQueryData<DirectMessage[]>(['direct', conversationId], (old = []) => {
+        const msgId = idOf(payload.message);
+        if (!msgId || old.some((m) => idOf(m) === msgId)) return old;
+        return [...old, payload.message];
+      });
+    };
+
     connectSocket().then((socket) => {
-      if (!socket) return;
-      const handler = (payload: { conversationId: string; message: DirectMessage }) => {
-        if (payload.conversationId !== conversationId) return;
-        qc.setQueryData<DirectMessage[]>(['direct', conversationId], (old = []) => {
-          if (old.some((m) => idOf(m) === idOf(payload.message))) return old;
-          return [...old, payload.message];
-        });
-      };
+      if (!socket || !active) return;
+      registeredSocket = socket;
       socket.on('direct:message', handler);
     });
+
+    return () => {
+      active = false;
+      if (registeredSocket) {
+        registeredSocket.off('direct:message', handler);
+      }
+    };
   }, [conversationId, qc]);
 
   const send = useMutation({
     mutationFn: () => ChatApi.send(conversationId, text.trim()),
     onSuccess: (message) => {
       setText('');
-      qc.setQueryData<DirectMessage[]>(['direct', conversationId], (old = []) => [...old, message]);
+      qc.setQueryData<DirectMessage[]>(['direct', conversationId], (old = []) => {
+        const msgId = idOf(message);
+        if (!msgId || old.some((m) => idOf(m) === msgId)) return old;
+        return [...old, message];
+      });
       qc.invalidateQueries({ queryKey: ['conversations'] });
     },
   });

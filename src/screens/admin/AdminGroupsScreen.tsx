@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Loading } from '../../components/Loading';
 import { useI18n } from '../../context/I18nContext';
 import { colors } from '../../constants/theme';
-import { friendlyError, idOf } from '../../utils/helpers';
+import { friendlyError, idOf, confirmAction } from '../../utils/helpers';
 
 export function AdminGroupsScreen({ navigation }: any) {
   const { t } = useI18n();
@@ -35,21 +35,20 @@ export function AdminGroupsScreen({ navigation }: any) {
             </Pressable>
             <Pressable
               onPress={() =>
-                Alert.alert(t('confirmDelete'), item.name, [
-                  { text: t('cancel'), style: 'cancel' },
-                  {
-                    text: t('delete'),
-                    style: 'destructive',
-                    onPress: async () => {
-                      try {
-                        await GroupsApi.remove(idOf(item));
-                        qc.invalidateQueries({ queryKey: ['groups'] });
-                      } catch (e) {
-                        Alert.alert(t('somethingWrong'), friendlyError(e));
-                      }
-                    },
+                confirmAction(
+                  t('confirmDelete'),
+                  item.name,
+                  async () => {
+                    try {
+                      await GroupsApi.remove(idOf(item));
+                      qc.invalidateQueries({ queryKey: ['groups'] });
+                    } catch (e) {
+                      Alert.alert(t('somethingWrong'), friendlyError(e));
+                    }
                   },
-                ])
+                  t('delete'),
+                  t('cancel')
+                )
               }
             >
               <Text style={styles.del}>{t('delete')}</Text>

@@ -27,9 +27,9 @@ export function AdminUsersScreen({ navigation }: any) {
             style={styles.row}
             onPress={() => navigation.navigate('AdminUserDetail', { userId: idOf(item) })}
           >
-            <Text style={styles.name}>{item.fullName}</Text>
+            <Text style={styles.name}>{item?.fullName || 'User'}</Text>
             <Text style={styles.meta}>
-              {item.mobile} · {item.email || '—'}
+              {item?.mobile || ''} · {item?.email || '—'}
             </Text>
             <Text style={styles.meta}>{formatDate(item.createdAt)}</Text>
             <Text style={styles.mem}>

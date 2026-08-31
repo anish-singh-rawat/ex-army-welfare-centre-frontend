@@ -7,7 +7,7 @@ import { useI18n } from '../context/I18nContext';
 import { colors } from '../constants/theme';
 import { Avatar } from '../components/Avatar';
 import { Loading } from '../components/Loading';
-import { formatDate, idOf } from '../utils/helpers';
+import { formatDate, idOf, confirmAction } from '../utils/helpers';
 import { Group } from '../types';
 
 export function ProfileScreen({ navigation }: any) {
@@ -72,10 +72,13 @@ export function ProfileScreen({ navigation }: any) {
       <Pressable
         style={styles.out}
         onPress={() =>
-          Alert.alert(t('logout'), '', [
-            { text: t('cancel'), style: 'cancel' },
-            { text: t('logout'), onPress: () => logout() },
-          ])
+          confirmAction(
+            t('logout'),
+            '',
+            () => logout(),
+            t('logout'),
+            t('cancel')
+          )
         }
       >
         <Text style={styles.outText}>{t('logout')}</Text>

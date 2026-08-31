@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { User } from '../types';
 import { AuthApi } from '../api/endpoints';
 import { tokenStore } from '../api/client';
+import { disconnectSocket } from '../services/socket';
 
 interface AuthState {
   user: User | null;
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } catch {
           /* ignore */
         }
+        disconnectSocket();
         await tokenStore.clear();
         setUser(null);
       },

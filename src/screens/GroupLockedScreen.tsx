@@ -5,8 +5,8 @@ import { colors } from '../constants/theme';
 import { useI18n } from '../context/I18nContext';
 import { ContactAdminButton } from '../components/ContactAdminButton';
 
-export function GroupLockedScreen({ route }: { route: { params: { group: Group } } }) {
-  const { group } = route.params;
+export function GroupLockedScreen({ route }: any) {
+  const group: Group = route.params?.group;
   const { t } = useI18n();
 
   return (

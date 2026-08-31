@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Loading } from '../../components/Loading';
 import { useI18n } from '../../context/I18nContext';
 import { colors } from '../../constants/theme';
-import { friendlyError, idOf } from '../../utils/helpers';
+import { friendlyError, idOf, confirmAction } from '../../utils/helpers';
 
 export function AdminAdminsScreen() {
   const { t } = useI18n();
@@ -40,26 +40,25 @@ export function AdminAdminsScreen() {
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{item.fullName}</Text>
-              <Text style={styles.meta}>{item.mobile}</Text>
+              <Text style={styles.name}>{item?.fullName || 'Admin'}</Text>
+              <Text style={styles.meta}>{item?.mobile || ''}</Text>
             </View>
             <Pressable
               onPress={() =>
-                Alert.alert(t('confirmDelete'), item.fullName, [
-                  { text: t('cancel'), style: 'cancel' },
-                  {
-                    text: 'Remove admin',
-                    style: 'destructive',
-                    onPress: async () => {
-                      try {
-                        await AdminApi.demote(idOf(item));
-                        qc.invalidateQueries({ queryKey: ['admins'] });
-                      } catch (e) {
-                        Alert.alert(t('somethingWrong'), friendlyError(e));
-                      }
-                    },
+                confirmAction(
+                  t('confirmDelete'),
+                  item?.fullName || 'Admin',
+                  async () => {
+                    try {
+                      await AdminApi.demote(idOf(item));
+                      qc.invalidateQueries({ queryKey: ['admins'] });
+                    } catch (e) {
+                      Alert.alert(t('somethingWrong'), friendlyError(e));
+                    }
                   },
-                ])
+                  'Remove admin',
+                  t('cancel')
+                )
               }
             >
               <Text style={styles.del}>Remove</Text>

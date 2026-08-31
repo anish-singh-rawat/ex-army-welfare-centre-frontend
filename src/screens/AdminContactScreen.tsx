@@ -23,12 +23,12 @@ export function AdminContactScreen({ navigation }: any) {
         keyExtractor={(item) => idOf(item)}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Avatar name={item.fullName} size={52} />
+            <Avatar name={item?.fullName || 'Admin'} size={52} />
             <View style={styles.body}>
-              <Text style={styles.name}>{item.fullName}</Text>
+              <Text style={styles.name}>{item?.fullName || 'Admin'}</Text>
               <Text style={styles.sub}>Ex Army Welfare Centre</Text>
-              <Pressable onPress={() => openPhone(item.mobile)}>
-                <Text style={styles.phone}>📞 {item.mobile}</Text>
+              <Pressable onPress={() => openPhone(item?.mobile)}>
+                <Text style={styles.phone}>📞 {item?.mobile}</Text>
               </Pressable>
               <Text style={styles.avail}>● {t('available')}</Text>
               <Pressable
@@ -38,7 +38,7 @@ export function AdminContactScreen({ navigation }: any) {
                     const conv = await ChatApi.create(idOf(item));
                     navigation.replace('Chat', {
                       conversationId: idOf(conv),
-                      title: item.fullName,
+                      title: item?.fullName || 'Admin',
                     });
                   } catch (e) {
                     Alert.alert(t('somethingWrong'), friendlyError(e));

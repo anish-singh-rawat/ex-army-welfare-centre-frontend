@@ -22,9 +22,9 @@ export function AdminMembershipsScreen() {
         const group = item.groupId as Group;
         return (
           <View style={styles.row}>
-            <Text style={styles.name}>{user?.fullName}</Text>
+            <Text style={styles.name}>{user?.fullName || 'User'}</Text>
             <Text style={styles.meta}>
-              {group?.name} · {item.status}
+              {group?.name || 'Group'} · {item.status}
             </Text>
           </View>
         );

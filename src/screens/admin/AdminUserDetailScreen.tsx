@@ -5,7 +5,7 @@ import { GroupsApi, MembershipsApi, UsersApi } from '../../api/endpoints';
 import { Loading } from '../../components/Loading';
 import { useI18n } from '../../context/I18nContext';
 import { colors } from '../../constants/theme';
-import { formatDate, friendlyError, idOf } from '../../utils/helpers';
+import { formatDate, friendlyError, idOf, confirmAction } from '../../utils/helpers';
 import { Group, Membership } from '../../types';
 
 export function AdminUserDetailScreen({ route }: any) {
@@ -45,21 +45,20 @@ export function AdminUserDetailScreen({ route }: any) {
               <Pressable
                 style={styles.revoke}
                 onPress={() =>
-                  Alert.alert(t('revokeAccess'), group.name, [
-                    { text: t('cancel'), style: 'cancel' },
-                    {
-                      text: t('revokeAccess'),
-                      style: 'destructive',
-                      onPress: async () => {
-                        try {
-                          await MembershipsApi.revoke(idOf(mem!));
-                          qc.invalidateQueries({ queryKey: ['user', userId] });
-                        } catch (e) {
-                          Alert.alert(t('somethingWrong'), friendlyError(e));
-                        }
-                      },
+                  confirmAction(
+                    t('revokeAccess'),
+                    group.name,
+                    async () => {
+                      try {
+                        await MembershipsApi.revoke(idOf(mem!));
+                        qc.invalidateQueries({ queryKey: ['user', userId] });
+                      } catch (e) {
+                        Alert.alert(t('somethingWrong'), friendlyError(e));
+                      }
                     },
-                  ])
+                    t('revokeAccess'),
+                    t('cancel')
+                  )
                 }
               >
                 <Text style={styles.revokeT}>{t('revokeAccess')}</Text>
@@ -68,20 +67,20 @@ export function AdminUserDetailScreen({ route }: any) {
               <Pressable
                 style={styles.grant}
                 onPress={() =>
-                  Alert.alert(t('grantAccess'), group.name, [
-                    { text: t('cancel'), style: 'cancel' },
-                    {
-                      text: t('grantAccess'),
-                      onPress: async () => {
-                        try {
-                          await MembershipsApi.grant(userId, idOf(group));
-                          qc.invalidateQueries({ queryKey: ['user', userId] });
-                        } catch (e) {
-                          Alert.alert(t('somethingWrong'), friendlyError(e));
-                        }
-                      },
+                  confirmAction(
+                    t('grantAccess'),
+                    group.name,
+                    async () => {
+                      try {
+                        await MembershipsApi.grant(userId, idOf(group));
+                        qc.invalidateQueries({ queryKey: ['user', userId] });
+                      } catch (e) {
+                        Alert.alert(t('somethingWrong'), friendlyError(e));
+                      }
                     },
-                  ])
+                    t('grantAccess'),
+                    t('cancel')
+                  )
                 }
               >
                 <Text style={styles.grantT}>{t('grantAccess')}</Text>

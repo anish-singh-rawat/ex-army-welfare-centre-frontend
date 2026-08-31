@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { AdminApi } from '../api/endpoints';
-import { Loading } from '../components/Loading';
-import { useI18n } from '../context/I18nContext';
-import { colors } from '../constants/theme';
+import { AdminApi } from '../../api/endpoints';
+import { Loading } from '../../components/Loading';
+import { useI18n } from '../../context/I18nContext';
+import { colors } from '../../constants/theme';
 
 export function AdminDashboardScreen({ navigation }: any) {
   const { t } = useI18n();
